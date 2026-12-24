@@ -1,0 +1,37 @@
+name: VYRO integrated capability load test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "full-stack.js"
+      - ".github/workflows/full-stack-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integrated-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+      - name: Seed isolated KV test fixture
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "https://vyro-loadtest-staging.shahin-shahab-09.workers.dev/" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"seed"}'
+      - name: Run 1000 concurrent combined tests and up to 10 real AI calls
+        run: k6 run --summary-export=full-stack-summary.json full-stack.js
+      - name: Upload integrated report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyro-integrated-k6-report
+          path: full-stack-summary.json
+          if-no-files-found: warn
+          retention-days: 14
