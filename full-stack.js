@@ -68,3 +68,5 @@ export function ai() {
   aiFailures.add(!ok);
   aiLatency.add(res.timings.duration);
 }
+
+// Integrated staging test run enabled after workers.dev routing was activated.
