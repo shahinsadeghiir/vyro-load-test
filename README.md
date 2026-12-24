@@ -8,7 +8,7 @@ The first workflow checks the public production Worker's health endpoint with k6
 
 ## Integrated isolated staging test
 
-The second workflow targets a separate Cloudflare Worker named `vyro-loadtest-staging`, not the production Telegram webhook.
+The second workflow was used once against a temporary isolated Cloudflare Worker named `vyro-loadtest-staging`, not the production Telegram webhook. That temporary Worker was deleted after the test to prevent public access to its test endpoint.
 
 At the same time it runs:
 - 1,000 virtual users, one request each, exercising KV read, JSON parsing, text counting, Base64 encode/decode, URL encode/decode, and SHA-256.
