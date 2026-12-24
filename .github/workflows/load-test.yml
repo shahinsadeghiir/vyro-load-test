@@ -1,0 +1,38 @@
+name: VYRO safe load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "VYRO Worker base URL"
+        required: true
+        default: "https://vyro-telegram-bot.shahin-shahab-09.workers.dev"
+  push:
+    paths:
+      - "loadtest.js"
+      - ".github/workflows/load-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+      - name: Run staged VYRO load test
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url || 'https://vyro-telegram-bot.shahin-shahab-09.workers.dev' }}
+        run: k6 run --summary-export=summary.json loadtest.js
+      - name: Upload k6 report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyro-k6-report
+          path: summary.json
+          if-no-files-found: warn
+          retention-days: 14
